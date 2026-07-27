@@ -1,0 +1,54 @@
+---
+import { singleRoundRates, clubRentals, ratesNotes } from "../data/rates";
+---
+
+<section id="rates" class="border-b border-moss-900/10 bg-paper py-12 sm:py-16">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="overflow-x-auto border border-moss-900/10">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-moss-900 text-xs tracking-wide text-paper">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Rate type</th>
+            <th scope="col" class="px-4 py-3 font-medium">18 holes</th>
+            <th scope="col" class="px-4 py-3 font-medium">9 holes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            singleRoundRates.map((rate) => (
+              <tr class="border-t border-moss-900/10">
+                <th scope="row" class="max-w-xs px-4 py-3 font-medium text-moss-900">
+                  {rate.tier}
+                </th>
+                <td class="whitespace-nowrap px-4 py-3 text-moss-900/75">{rate.holes18}</td>
+                <td class="whitespace-nowrap px-4 py-3 text-moss-900/75">{rate.holes9}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <div class="border border-moss-900/10 bg-fog p-6">
+        <h3 class="font-display text-xl font-semibold text-moss-900">Club rentals</h3>
+        <ul class="mt-4 space-y-3 text-sm text-moss-900/75">
+          {
+            clubRentals.map((rental) => (
+              <li class="flex justify-between gap-4 border-b border-moss-900/10 pb-2 last:border-0">
+                <span>{rental.item}</span>
+                <span class="font-medium text-clay-700">{rental.price} + GST</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="border border-moss-900/10 bg-fog p-6">
+        <h3 class="font-display text-xl font-semibold text-moss-900">Notes</h3>
+        <ul class="mt-4 list-disc space-y-2 pl-5 text-sm text-moss-900/75">
+          {ratesNotes.map((note) => <li>{note}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

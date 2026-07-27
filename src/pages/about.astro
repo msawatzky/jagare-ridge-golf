@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { site, formatAddress } from "../data/site";
+---
+
+<Layout
+  title="About Us | Jägare Ridge Golf Club"
+  description="Learn about Jagare Ridge Golf Club — championship golf in the Whitemud Creek Valley, Audubon sanctuary membership, and our pro shop team."
+>
+  <PageHeader
+    kicker="Our story"
+    title="Where the valley writes the course"
+    description="Jägare means 'The Hunter' — a nod to the wild, sculpted landscape that defines every round here."
+  />
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl space-y-12 px-4 sm:px-6">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="space-y-5 text-base leading-relaxed text-moss-900/75 lg:col-span-7">
+          <p>
+            You are invited to experience one of Edmonton&apos;s most spectacular golfing opportunities.
+            Jägare Ridge allows the land and natural setting to dictate the design, highlighting the secluded
+            mature Whitemud Creek Valley while sculpting a championship-caliber course within this magnificent
+            environment.
+          </p>
+          <p>
+            Located in Heritage Valley just off the south portion of Anthony Henday on Ellerslie Road, the
+            course flows gently through the valley. Natural buffers on the northern side create beautiful
+            backdrops at every twist and turn — we had too much difficulty choosing a single signature hole.
+          </p>
+          <p>
+            The golf course is a registered member of the Audubon Cooperative Sanctuary Program, reflecting our
+            commitment to the environment that makes this setting so special.
+          </p>
+        </div>
+        <div class="lg:col-span-5">
+          <img
+            src="/images/hero.jpg"
+            alt="Jagare Ridge in the Whitemud Creek Valley"
+            class="aspect-[4/5] w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+
+      <div class="border border-moss-900/10 bg-fog p-8 sm:p-10">
+        <h2 class="font-display text-2xl font-semibold text-moss-900">Pro shop team</h2>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {site.proshopStaff.map((member) => (
+            <li class="border border-moss-900/10 bg-paper px-4 py-3 text-sm text-moss-900/80">{member}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-4 border border-moss-900/10 bg-moss-900 p-8 text-paper sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <div>
+          <p class="text-sm text-clay-500">Find us</p>
+          <p class="mt-2 font-display text-xl">{formatAddress()}</p>
+        </div>
+        <a href="/contact" class="btn-primary !bg-clay-500 !text-moss-900 hover:!bg-clay-700 hover:!text-paper">
+          Directions & contact
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

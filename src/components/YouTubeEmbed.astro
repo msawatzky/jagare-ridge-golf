@@ -1,0 +1,38 @@
+---
+import { youtubeEmbed } from "../data/courseHoles";
+
+interface Props {
+  id: string;
+  title: string;
+  autoplay?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+
+const { id, title, autoplay = false, eager = false, class: className = "" } = Astro.props;
+
+const params = new URLSearchParams({
+  rel: "0",
+  modestbranding: "1"
+});
+if (autoplay) params.set("autoplay", "1");
+
+const src = `${youtubeEmbed(id)}?${params.toString()}`;
+const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+---
+
+<div class:list={["video-embed", className]}>
+  <iframe
+    src={src}
+    title={title}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+    loading={eager ? "eager" : "lazy"}
+  ></iframe>
+  <noscript>
+    <a href={watchUrl} target="_blank" rel="noreferrer noopener" class="video-embed-fallback">
+      Watch {title} on YouTube
+    </a>
+  </noscript>
+</div>

@@ -1,0 +1,85 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { galleryPhotos } from "../data/gallery";
+---
+
+<Layout
+  title="Photo Gallery | Jägare Ridge Golf Club"
+  description="Photos of Jagare Ridge Golf Club — the course, clubhouse, and Whitemud Creek Valley setting."
+>
+  <PageHeader
+    kicker="Gallery"
+    title="The valley in photographs"
+    description="Course, clubhouse, and surroundings. Click any image to view larger."
+  />
+
+  <section class="pb-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          galleryPhotos.map((photo, index) => (
+            <button
+              type="button"
+              class="group relative aspect-[4/3] overflow-hidden border border-moss-900/10 bg-fog text-left"
+              data-gallery-open={index}
+              aria-label={`View larger: ${photo.alt}`}
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="absolute inset-0 bg-moss-900/0 transition group-hover:bg-moss-900/20"></div>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <dialog
+    id="gallery-lightbox"
+    class="fixed inset-0 z-50 m-0 h-full w-full max-h-none max-w-none border-0 bg-transparent p-4 backdrop:bg-moss-900/90 open:flex open:items-center open:justify-center"
+    aria-label="Photo gallery viewer"
+  >
+    <div class="relative flex max-h-[92vh] w-full max-w-6xl items-center justify-center">
+      <button type="button" data-gallery-prev class="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-full bg-paper/10 p-3 text-paper hover:bg-paper/20 sm:left-2" aria-label="Previous">←</button>
+      <img id="gallery-lightbox-image" alt="" class="max-h-[85vh] max-w-full object-contain" decoding="async" />
+      <button type="button" data-gallery-next class="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-full bg-paper/10 p-3 text-paper hover:bg-paper/20 sm:right-2" aria-label="Next">→</button>
+      <button type="button" data-gallery-close class="absolute right-2 top-2 rounded-full bg-paper/10 px-4 py-2 text-sm text-paper sm:right-4 sm:top-4">Close</button>
+    </div>
+  </dialog>
+</Layout>
+
+<script define:vars={{ galleryPhotos }}>
+  const dialog = document.getElementById("gallery-lightbox");
+  const lightboxImage = document.getElementById("gallery-lightbox-image");
+  let currentIndex = 0;
+
+  const showPhoto = (index) => {
+    currentIndex = index;
+    const photo = galleryPhotos[currentIndex];
+    lightboxImage.src = photo.src;
+    lightboxImage.alt = photo.alt;
+    if (!dialog.open) dialog.showModal();
+  };
+
+  const showAdjacent = (delta) => {
+    showPhoto((currentIndex + delta + galleryPhotos.length) % galleryPhotos.length);
+  };
+
+  document.querySelectorAll("[data-gallery-open]").forEach((button) => {
+    button.addEventListener("click", () => showPhoto(Number(button.dataset.galleryOpen)));
+  });
+  document.querySelector("[data-gallery-close]")?.addEventListener("click", () => dialog.close());
+  document.querySelector("[data-gallery-prev]")?.addEventListener("click", () => showAdjacent(-1));
+  document.querySelector("[data-gallery-next]")?.addEventListener("click", () => showAdjacent(1));
+  dialog?.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  dialog?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") showAdjacent(-1);
+    if (e.key === "ArrowRight") showAdjacent(1);
+  });
+</script>

@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Rates from "../components/Rates.astro";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Golf Rates | Jägare Ridge Golf Club"
+  description="View 2026 green fee rates for 18 and 9 holes at Jagare Ridge Golf Club in Edmonton."
+>
+  <PageHeader
+    kicker="Green fees"
+    title="Rates for 2026"
+    description="Single-round pricing for the season. All rates plus GST unless noted otherwise."
+  />
+  <Rates />
+  <section class="bg-fog py-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <p class="text-sm text-moss-900/70">Fees can vary by booking time and availability.</p>
+      <a href={site.bookingUrl} target="_blank" rel="noreferrer noopener" class="btn-primary mt-4">
+        Check live availability
+      </a>
+    </div>
+  </section>
+</Layout>

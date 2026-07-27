@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { tournamentRates, ratesNotes } from "../data/rates";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Tournaments & Group Booking | Jägare Ridge Golf Club"
+  description="Host a golf tournament or group event at Jagare Ridge Golf Club in Edmonton."
+>
+  <PageHeader
+    kicker="Events"
+    title="Tournaments & group outings"
+    description="Tee-time events with clubhouse food and beverage support. Contact our Head Professional to plan your day."
+  />
+
+  <section class="pb-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+      <div class="overflow-x-auto border border-moss-900/10">
+        <table class="min-w-full text-left text-sm">
+          <thead class="bg-moss-900 text-xs text-paper">
+            <tr>
+              <th class="px-4 py-3">Format</th>
+              <th class="px-4 py-3">Mon–Thu</th>
+              <th class="px-4 py-3">Fri–Sun</th>
+              <th class="px-4 py-3">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tournamentRates.map((rate) => (
+                <tr class="border-t border-moss-900/10">
+                  <th class="px-4 py-3 font-medium text-moss-900">{rate.holes}</th>
+                  <td class="px-4 py-3 text-moss-900/75">{rate.weekday}</td>
+                  <td class="px-4 py-3 text-moss-900/75">{rate.weekend}</td>
+                  <td class="px-4 py-3 text-moss-900/60">{rate.note}</td>
+                </tr>
+              ))
+            }
+            <tr class="border-t border-moss-900/10">
+              <th class="px-4 py-3 font-medium text-moss-900">Club rentals</th>
+              <td class="px-4 py-3">$25 (9 holes)</td>
+              <td class="px-4 py-3">$50 (18 holes)</td>
+              <td class="px-4 py-3 text-moss-900/60">Plus GST</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="list-disc space-y-2 pl-5 text-sm text-moss-900/75">
+        {ratesNotes.slice(2).map((note) => <li>{note}</li>)}
+      </ul>
+
+      <div class="border border-moss-900/10 bg-moss-900 p-8 text-paper sm:p-10">
+        <p class="text-sm text-clay-500">Tournament inquiries</p>
+        <p class="mt-2 font-display text-2xl">{site.staff[0].name}</p>
+        <p class="text-sm text-paper/70">{site.staff[0].title}</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href={`mailto:${site.staff[0].email}`} class="btn-primary !bg-clay-500 !text-moss-900">Email Tyler</a>
+          <a href={`tel:${site.staff[0].phone.replace(/[^\d]/g, "")}`} class="btn-secondary !border-paper/30 !text-paper hover:!bg-paper/10">
+            {site.staff[0].phone}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

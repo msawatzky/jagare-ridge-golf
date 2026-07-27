@@ -1,0 +1,92 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { courseHoles } from "../data/courseHoles";
+import { site } from "../data/site";
+
+const frontNine = courseHoles.slice(0, 9);
+const backNine = courseHoles.slice(9);
+---
+
+<Layout
+  title="Course Map & Scorecard | Jägare Ridge Golf Club"
+  description="View the Jagare Ridge Golf Club course map, scorecard yardages, and par for all 18 holes."
+>
+  <PageHeader
+    kicker="The course"
+    title="Map & scorecard"
+    description="Eighteen holes through the Whitemud Creek Valley — yardages for Blue, White, and Red tee boxes."
+  />
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+      <div class="grid gap-6 lg:grid-cols-2">
+        <figure class="border border-moss-900/10 bg-paper">
+          <img src="/images/scorecard-front.jpg" alt="Scorecard front nine" class="w-full object-contain" loading="lazy" />
+          <figcaption class="border-t border-moss-900/10 px-4 py-3 text-sm text-moss-900/60">Front nine</figcaption>
+        </figure>
+        <figure class="border border-moss-900/10 bg-paper">
+          <img src="/images/scorecard-back.jpg" alt="Scorecard back nine" class="w-full object-contain" loading="lazy" />
+          <figcaption class="border-t border-moss-900/10 px-4 py-3 text-sm text-moss-900/60">Back nine</figcaption>
+        </figure>
+      </div>
+
+      <div class="overflow-x-auto border border-moss-900/10">
+        <table class="min-w-full text-left text-sm">
+          <thead class="bg-moss-900 text-xs text-paper">
+            <tr>
+              <th class="px-3 py-2">Hole</th>
+              <th class="px-3 py-2">Par</th>
+              <th class="px-3 py-2">Blue</th>
+              <th class="px-3 py-2">White</th>
+              <th class="px-3 py-2">Red</th>
+              <th class="px-3 py-2">Hcp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {courseHoles.map((hole) => (
+              <tr class="border-t border-moss-900/10">
+                <td class="px-3 py-2 font-medium">{hole.hole}</td>
+                <td class="px-3 py-2">{hole.menPar}</td>
+                <td class="px-3 py-2">{hole.blue}</td>
+                <td class="px-3 py-2">{hole.white}</td>
+                <td class="px-3 py-2">{hole.red}</td>
+                <td class="px-3 py-2">{hole.menHcp}</td>
+              </tr>
+            ))}
+            <tr class="border-t border-moss-900/10 bg-fog font-medium">
+              <td class="px-3 py-2">Out</td>
+              <td class="px-3 py-2">{frontNine.reduce((s, h) => s + h.menPar, 0)}</td>
+              <td class="px-3 py-2">{frontNine.reduce((s, h) => s + h.blue, 0)}</td>
+              <td class="px-3 py-2">{frontNine.reduce((s, h) => s + h.white, 0)}</td>
+              <td class="px-3 py-2">{frontNine.reduce((s, h) => s + h.red, 0)}</td>
+              <td class="px-3 py-2"></td>
+            </tr>
+            <tr class="border-t border-moss-900/10 bg-fog font-medium">
+              <td class="px-3 py-2">In</td>
+              <td class="px-3 py-2">{backNine.reduce((s, h) => s + h.menPar, 0)}</td>
+              <td class="px-3 py-2">{backNine.reduce((s, h) => s + h.blue, 0)}</td>
+              <td class="px-3 py-2">{backNine.reduce((s, h) => s + h.white, 0)}</td>
+              <td class="px-3 py-2">{backNine.reduce((s, h) => s + h.red, 0)}</td>
+              <td class="px-3 py-2"></td>
+            </tr>
+            <tr class="border-t border-moss-900/10 bg-moss-900 font-semibold text-paper">
+              <td class="px-3 py-2">Total</td>
+              <td class="px-3 py-2">{courseHoles.reduce((s, h) => s + h.menPar, 0)}</td>
+              <td class="px-3 py-2">{courseHoles.reduce((s, h) => s + h.blue, 0)}</td>
+              <td class="px-3 py-2">{courseHoles.reduce((s, h) => s + h.white, 0)}</td>
+              <td class="px-3 py-2">{courseHoles.reduce((s, h) => s + h.red, 0)}</td>
+              <td class="px-3 py-2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="border border-moss-900/10 bg-fog p-8">
+        <h2 class="font-display text-xl font-semibold text-moss-900">Directions</h2>
+        <p class="mt-3 text-sm leading-relaxed text-moss-900/75">{site.directions}</p>
+        <a href="/course/tour" class="btn-primary mt-6">Virtual hole-by-hole tour</a>
+      </div>
+    </div>
+  </section>
+</Layout>

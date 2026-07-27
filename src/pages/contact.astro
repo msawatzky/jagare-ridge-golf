@@ -1,0 +1,69 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { site, formatAddress, formatPhoneLink } from "../data/site";
+---
+
+<Layout
+  title="Contact & Directions | Jägare Ridge Golf Club"
+  description="Contact Jagare Ridge Golf Club — tee time bookings, tournament inquiries, clubhouse functions, and directions."
+>
+  <PageHeader
+    kicker="Contact"
+    title="Find your way to the ridge"
+    description="Pro shop, tournaments, clubhouse functions, and course superintendent contacts."
+  />
+
+  <section class="pb-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div class="border border-moss-900/10 bg-fog p-8">
+          <h2 class="font-display text-xl font-semibold text-moss-900">Location</h2>
+          <p class="mt-4 text-sm text-moss-900/75">{formatAddress()}</p>
+          <p class="mt-4 text-sm leading-relaxed text-moss-900/75">{site.directions}</p>
+          <p class="mt-6 text-sm"><span class="font-medium">Pro shop:</span> {site.phone}</p>
+          <p class="text-sm text-moss-900/60">Tee times: {site.phoneBooking}</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href={site.bookingUrl} target="_blank" rel="noreferrer noopener" class="btn-primary">Book online</a>
+            <a href={`tel:${formatPhoneLink(site.phone)}`} class="btn-secondary">Call pro shop</a>
+          </div>
+        </div>
+        <div class="border border-moss-900/10 bg-paper p-8">
+          <h2 class="font-display text-xl font-semibold text-moss-900">Clubhouse hours</h2>
+          <p class="mt-4 text-sm text-moss-900/75">{site.clubhouseHours.season}</p>
+          <p class="mt-2 text-sm">{site.clubhouseHours.weekday}</p>
+          <p class="text-sm">{site.clubhouseHours.weekend}</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="font-display text-xl font-semibold text-moss-900">Staff</h2>
+        {
+          site.staff.map((member) => (
+            <div class="grid gap-4 border border-moss-900/10 bg-fog p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div>
+                <p class="font-medium text-moss-900">{member.name}</p>
+                <p class="text-sm text-moss-900/65">{member.title}</p>
+                <p class="mt-1 text-xs text-moss-900/50">{member.areas.join(" · ")}</p>
+              </div>
+              <div class="text-sm">
+                <a href={`tel:${member.phone.replace(/[^\d]/g, "")}`} class="block hover:text-clay-700">{member.phone}</a>
+                <a href={`mailto:${member.email}`} class="block hover:text-clay-700">{member.email}</a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="border border-moss-900/10 bg-paper p-8">
+        <h2 class="font-display text-xl font-semibold text-moss-900">Maintenance days</h2>
+        <p class="mt-2 text-sm text-moss-900/65">Scheduled closures during the golf season (Mondays unless noted):</p>
+        <ul class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {site.maintenanceDays.map((day) => (
+            <li class="border border-moss-900/10 px-3 py-2 text-sm text-moss-900/75">{day}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>

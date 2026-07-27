@@ -1,0 +1,438 @@
+---
+import { site } from "../data/site";
+
+const isHome = Astro.url.pathname === "/";
+
+interface NavChild {
+  href: string;
+  label: string;
+}
+
+interface NavItem {
+  label: string;
+  href?: string;
+  children?: NavChild[];
+}
+
+const navItems: NavItem[] = [
+  {
+    label: "Golf",
+    children: [
+      { href: "/rates", label: "Rates" },
+      { href: "/tournaments", label: "Tournaments" },
+      { href: "/lessons", label: "Lessons" }
+    ]
+  },
+  {
+    label: "Course",
+    children: [
+      { href: "/course", label: "Map & Scorecard" },
+      { href: "/course/tour", label: "Virtual Tour" },
+      { href: "/gallery", label: "Gallery" }
+    ]
+  },
+  { label: "Clubhouse", href: "/clubhouse" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" }
+];
+
+const linkClass =
+  "nav-link whitespace-nowrap px-2 py-2 text-sm font-medium transition-colors lg:text-[0.9375rem]";
+---
+
+<div
+  id="site-header"
+  data-home={isHome ? "true" : "false"}
+  class:list={[
+    "site-header pointer-events-none fixed inset-x-0 top-0 z-40 px-4 sm:px-6",
+    isHome ? "site-header--home" : "site-header--inner is-scrolled"
+  ]}
+>
+  <!-- Mobile header -->
+  <header class="site-header-bar pointer-events-auto relative mx-auto flex max-w-6xl items-center justify-between md:hidden">
+    <button
+      id="nav-toggle"
+      class="nav-menu-btn inline-flex px-2 py-2 text-sm font-medium"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+    >
+      Menu
+    </button>
+
+    <a href="/" class="absolute left-1/2 -translate-x-1/2">
+      <span class="nav-logo-badge inline-flex rounded-md bg-white px-1.5 py-0.5 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+        <img
+          src="/logo.jpg"
+          alt={site.name}
+          class="nav-logo nav-logo--mobile w-auto"
+          width="300"
+          height="100"
+          loading="eager"
+          decoding="async"
+        />
+      </span>
+    </a>
+
+    <a
+      href={site.bookingUrl}
+      target="_blank"
+      rel="noreferrer noopener"
+      class="nav-book-btn rounded-full px-3 py-2 text-xs font-semibold"
+    >
+      Book
+    </a>
+  </header>
+
+  <!-- Desktop header: even spacing across full width -->
+  <header class="site-header-bar pointer-events-auto mx-auto hidden max-w-6xl items-center justify-evenly md:flex lg:max-w-7xl">
+    {
+      navItems.slice(0, 3).map((item) =>
+        item.children ? (
+          <div class="group relative flex justify-center">
+            <button type="button" class={linkClass}>
+              {item.label}
+            </button>
+            <div class="absolute left-1/2 top-full h-3 w-12 -translate-x-1/2"></div>
+            <ul class="invisible absolute left-1/2 top-[calc(100%+0.25rem)] z-50 min-w-44 -translate-x-1/2 rounded-2xl border border-moss-900/10 bg-paper py-2 opacity-0 shadow-lift transition-all duration-150 group-hover:visible group-hover:opacity-100">
+              {
+                item.children.map((child) => (
+                  <li>
+                    <a href={child.href} class="block px-4 py-2 text-sm text-moss-900/80 hover:bg-fog hover:text-moss-900">
+                      {child.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        ) : (
+          <a href={item.href} class={linkClass}>
+            {item.label}
+          </a>
+        )
+      )
+    }
+
+    <a href="/" class="flex shrink-0 justify-center px-1">
+      <span class="nav-logo-badge inline-flex rounded-md bg-white px-1 py-0.5 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+        <img
+          src="/logo.jpg"
+          alt={site.name}
+          class="nav-logo nav-logo--desktop w-auto"
+          width="300"
+          height="100"
+          loading="eager"
+          decoding="async"
+        />
+      </span>
+    </a>
+
+    {
+      navItems.slice(3).map((item) => (
+        <a href={item.href} class={linkClass}>
+          {item.label}
+        </a>
+      ))
+    }
+
+    <a
+      href={site.bookingUrl}
+      target="_blank"
+      rel="noreferrer noopener"
+      class="nav-book-btn nav-book-btn--desktop btn-primary shrink-0 !px-5 !py-2 !text-sm"
+    >
+      Book
+    </a>
+  </header>
+
+  <nav
+    id="mobile-nav"
+    class="mobile-nav-panel pointer-events-auto mx-auto mt-2 hidden max-w-6xl rounded-3xl border p-4 shadow-lift md:hidden"
+    aria-label="Mobile"
+  >
+    <ul class="space-y-1">
+      {
+        navItems.map((item, i) =>
+          item.children ? (
+            <li>
+              <button
+                type="button"
+                class="mobile-accordion-toggle mobile-nav-item flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium"
+                aria-expanded="false"
+                data-target={`mobile-sub-${i}`}
+              >
+                <span>{item.label}</span>
+                <span class="accordion-chevron opacity-50">+</span>
+              </button>
+              <ul id={`mobile-sub-${i}`} class="hidden space-y-0.5 pb-1 pl-3">
+                {
+                  item.children.map((child) => (
+                    <li>
+                      <a href={child.href} class="mobile-nav-link mobile-nav-subitem block rounded-lg px-3 py-2 text-sm">
+                        {child.label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </li>
+          ) : (
+            <li>
+              <a href={item.href} class="mobile-nav-link mobile-nav-item block rounded-xl px-3 py-2.5 text-sm font-medium">
+                {item.label}
+              </a>
+            </li>
+          )
+        )
+      }
+      <li class="pt-2">
+        <a href={site.bookingUrl} target="_blank" rel="noreferrer noopener" class="btn-primary w-full">
+          Book a Tee Time
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const navToggle = document.querySelector("#nav-toggle");
+  const mobileNav = document.querySelector("#mobile-nav");
+  const siteHeader = document.querySelector("#site-header");
+
+  const updateHeader = () => {
+    if (!siteHeader || siteHeader.dataset.home !== "true") return;
+    siteHeader.classList.toggle("is-scrolled", window.scrollY > 48);
+  };
+
+  updateHeader();
+  if (siteHeader?.dataset.home === "true") {
+    window.addEventListener("scroll", updateHeader, { passive: true });
+  }
+
+  navToggle?.addEventListener("click", () => {
+    const expanded = navToggle.getAttribute("aria-expanded") === "true";
+    navToggle.setAttribute("aria-expanded", String(!expanded));
+    mobileNav?.classList.toggle("hidden");
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".mobile-accordion-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.target;
+      const submenu = targetId ? document.getElementById(targetId) : null;
+      const chevron = btn.querySelector(".accordion-chevron");
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+
+      btn.setAttribute("aria-expanded", String(!expanded));
+      submenu?.classList.toggle("hidden");
+      if (chevron) chevron.textContent = expanded ? "+" : "−";
+    });
+  });
+
+  document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      mobileNav?.classList.add("hidden");
+      navToggle?.setAttribute("aria-expanded", "false");
+    });
+  });
+</script>
+
+<style>
+  .site-header {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease,
+      padding 0.3s ease;
+  }
+
+  /* Soft top scrim on home — keeps nav readable without a solid bar */
+  .site-header--home:not(.is-scrolled)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(26, 47, 38, 0.78) 0%,
+      rgba(26, 47, 38, 0.5) 55%,
+      rgba(26, 47, 38, 0.2) 80%,
+      transparent 100%
+    );
+    transition: opacity 0.3s ease;
+  }
+
+  .site-header--home.is-scrolled::before {
+    opacity: 0;
+  }
+
+  @media (min-width: 640px) {
+    .site-header {
+      padding-top: 1rem;
+    }
+  }
+
+  .site-header.is-scrolled {
+    background-color: #1a2f26;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .site-header--inner {
+    background-color: #1a2f26;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .site-header--inner .nav-logo--mobile {
+    height: 3rem;
+  }
+
+  .site-header--inner .nav-logo--desktop {
+    height: 3.5rem;
+  }
+
+  .site-header--inner .nav-logo-badge {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+  }
+
+  .nav-logo,
+  .nav-logo-badge {
+    transition:
+      height 0.3s ease,
+      padding 0.3s ease;
+  }
+
+  .nav-logo--mobile {
+    height: 5rem;
+  }
+
+  .nav-logo--desktop {
+    height: 6rem;
+  }
+
+  @media (min-width: 1024px) {
+    .nav-logo--desktop {
+      height: 8rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .nav-logo--desktop {
+      height: 9rem;
+    }
+  }
+
+  .site-header.is-scrolled .nav-logo--mobile {
+    height: 3rem;
+  }
+
+  .site-header.is-scrolled .nav-logo--desktop {
+    height: 3.5rem;
+  }
+
+  .site-header.is-scrolled .nav-logo-badge {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+  }
+
+  /* Home: light nav over hero until scrolled */
+  .site-header--home:not(.is-scrolled) .nav-link,
+  .site-header--home:not(.is-scrolled) .nav-menu-btn {
+    color: #fbfaf7;
+    text-shadow:
+      0 0 10px rgba(0, 0, 0, 0.85),
+      0 1px 4px rgba(0, 0, 0, 0.9),
+      0 2px 14px rgba(0, 0, 0, 0.75);
+  }
+
+  .site-header--home:not(.is-scrolled) .nav-link:hover,
+  .site-header--home:not(.is-scrolled) .nav-menu-btn:hover {
+    color: #e8d4b8;
+    text-shadow:
+      0 0 10px rgba(0, 0, 0, 0.85),
+      0 1px 4px rgba(0, 0, 0, 0.9),
+      0 2px 14px rgba(0, 0, 0, 0.75);
+  }
+
+  .site-header--home:not(.is-scrolled) .nav-book-btn {
+    background-color: #a8895f;
+    color: #1a2f26;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .site-header--home:not(.is-scrolled) .nav-book-btn--desktop {
+    background-color: #a8895f !important;
+    color: #1a2f26 !important;
+  }
+
+  .site-header--home:not(.is-scrolled) .nav-book-btn--desktop:hover {
+    background-color: #8f7149 !important;
+    color: #fbfaf7 !important;
+  }
+
+  .site-header--home:not(.is-scrolled) .mobile-nav-panel {
+    border-color: rgba(251, 250, 247, 0.15);
+    background-color: rgba(26, 47, 38, 0.92);
+  }
+
+  .site-header--home:not(.is-scrolled) .mobile-nav-item,
+  .site-header--home:not(.is-scrolled) .mobile-nav-subitem {
+    color: #fbfaf7;
+  }
+
+  .site-header--home:not(.is-scrolled) .mobile-nav-subitem {
+    color: rgba(251, 250, 247, 0.75);
+  }
+
+  /* Scrolled home + all inner pages: solid green bar */
+  .site-header.is-scrolled .nav-link,
+  .site-header.is-scrolled .nav-menu-btn,
+  .site-header--inner .nav-link,
+  .site-header--inner .nav-menu-btn {
+    color: rgba(251, 250, 247, 0.92);
+    text-shadow: none;
+  }
+
+  .site-header.is-scrolled .nav-link:hover,
+  .site-header.is-scrolled .nav-menu-btn:hover,
+  .site-header--inner .nav-link:hover,
+  .site-header--inner .nav-menu-btn:hover {
+    color: #a8895f;
+  }
+
+  .site-header.is-scrolled .nav-book-btn,
+  .site-header--inner .nav-book-btn {
+    background-color: #a8895f;
+    color: #1a2f26;
+  }
+
+  .site-header.is-scrolled .nav-book-btn--desktop,
+  .site-header--inner .nav-book-btn--desktop {
+    background-color: #a8895f !important;
+    color: #1a2f26 !important;
+  }
+
+  .site-header.is-scrolled .mobile-nav-panel,
+  .site-header--inner .mobile-nav-panel {
+    border-color: rgba(251, 250, 247, 0.12);
+    background-color: #243d32;
+  }
+
+  .site-header.is-scrolled .mobile-nav-item,
+  .site-header.is-scrolled .mobile-nav-subitem,
+  .site-header--inner .mobile-nav-item,
+  .site-header--inner .mobile-nav-subitem {
+    color: #fbfaf7;
+  }
+
+  .site-header.is-scrolled .mobile-nav-subitem,
+  .site-header--inner .mobile-nav-subitem {
+    color: rgba(251, 250, 247, 0.75);
+  }
+</style>

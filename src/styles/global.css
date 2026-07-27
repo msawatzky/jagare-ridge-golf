@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: only light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  @apply bg-paper text-ink font-body antialiased;
+  background-image: theme("backgroundImage.grain");
+}
+
+a {
+  @apply transition-colors duration-200;
+}
+
+@layer components {
+  .editorial-rule {
+    @apply h-px w-16 bg-clay-500;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-moss-900 px-6 py-3 text-sm font-medium text-paper transition hover:bg-moss-700;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-moss-900/20 bg-transparent px-6 py-3 text-sm font-medium text-moss-900 transition hover:border-moss-900 hover:bg-moss-50;
+  }
+
+  .link-arrow {
+    @apply inline-flex items-center gap-2 text-sm font-medium text-moss-700 transition hover:text-clay-700;
+  }
+
+  .site-logo {
+    @apply w-auto shrink-0;
+  }
+
+  .video-embed {
+    @apply relative aspect-video w-full overflow-hidden bg-moss-900;
+  }
+
+  .video-embed iframe {
+    @apply absolute inset-0 h-full w-full border-0;
+  }
+
+  .video-embed-fallback {
+    @apply absolute inset-0 flex items-center justify-center bg-moss-900 px-6 text-center text-sm font-medium text-paper underline;
+  }
+}

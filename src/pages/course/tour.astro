@@ -1,0 +1,245 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import YouTubeEmbed from "../../components/YouTubeEmbed.astro";
+import { courseHoles, courseOverviewVideo, youtubeEmbed, youtubeThumb } from "../../data/courseHoles";
+
+const initialHole = 1;
+const initialHoleData = courseHoles[0];
+
+const embedSrc = (id: string, autoplay = false) => {
+  const params = new URLSearchParams({ rel: "0", modestbranding: "1" });
+  if (autoplay) params.set("autoplay", "1");
+  return `${youtubeEmbed(id)}?${params.toString()}`;
+};
+---
+
+<Layout
+  title="Virtual Course Tour | Jägare Ridge Golf Club"
+  description="Watch virtual flyover videos of all 18 holes at Jagare Ridge Golf Club in Edmonton."
+>
+  <PageHeader
+    kicker="Virtual tour"
+    title="All eighteen holes, from above"
+    description="Select a hole to watch its flyover. Yardages shown for Blue and White tee boxes."
+  />
+
+  <section class="pb-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="border border-moss-900/10 bg-fog p-4">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <p class="text-xs font-semibold uppercase tracking-widest text-moss-900/50">Select a hole</p>
+          <div class="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              id="hole-slider-prev"
+              class="hole-slider-nav inline-flex h-8 w-8 items-center justify-center rounded-full border border-moss-900/15 bg-paper text-moss-900 transition hover:border-clay-500 hover:text-clay-700 disabled:pointer-events-none disabled:opacity-30"
+              aria-label="Scroll holes left"
+              disabled
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <button
+              type="button"
+              id="hole-slider-next"
+              class="hole-slider-nav inline-flex h-8 w-8 items-center justify-center rounded-full border border-moss-900/15 bg-paper text-moss-900 transition hover:border-clay-500 hover:text-clay-700 disabled:pointer-events-none disabled:opacity-30"
+              aria-label="Scroll holes right"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <div id="hole-slider-wrap" class="flex items-center gap-2">
+          <button
+            type="button"
+            id="hole-slider-prev-mobile"
+            class="hole-slider-nav inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-moss-900/15 bg-paper text-moss-900 transition hover:border-clay-500 hover:text-clay-700 disabled:pointer-events-none disabled:opacity-30 sm:hidden"
+            aria-label="Scroll holes left"
+            disabled
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+          <div
+            id="hole-slider"
+            class="min-w-0 flex-1 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="tablist"
+            aria-label="Course holes"
+          >
+            <div class="flex gap-2">
+          {
+            courseHoles.map((hole) => (
+              <button
+                type="button"
+                role="tab"
+                data-hole={hole.hole}
+                data-youtube={hole.youtubeId}
+                data-par={hole.menPar}
+                data-blue={hole.blue}
+                data-white={hole.white}
+                aria-selected={hole.hole === initialHole}
+                aria-controls="tour-video-panel"
+                class:list={[
+                  "hole-thumb relative aspect-video w-28 shrink-0 cursor-pointer overflow-hidden border-2 transition sm:w-36 lg:w-44",
+                  hole.hole === initialHole ? "border-clay-500 opacity-100" : "border-transparent opacity-80 hover:opacity-100"
+                ]}
+              >
+                <img
+                  src={youtubeThumb(hole.youtubeId)}
+                  alt={`Hole ${hole.hole} preview`}
+                  class="pointer-events-none h-full w-full object-cover"
+                  loading="lazy"
+                />
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-moss-900/75 px-2 py-1 text-[10px] font-medium text-paper sm:text-xs">
+                  {hole.hole} · Par {hole.menPar}
+                </div>
+              </button>
+            ))
+          }
+            </div>
+          </div>
+          <button
+            type="button"
+            id="hole-slider-next-mobile"
+            class="hole-slider-nav inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-moss-900/15 bg-paper text-moss-900 transition hover:border-clay-500 hover:text-clay-700 disabled:pointer-events-none disabled:opacity-30 sm:hidden"
+            aria-label="Scroll holes right"
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="tour-video-panel" class="mt-6 border border-moss-900/10 bg-paper">
+        <div class="video-embed">
+          <iframe
+            id="tour-video"
+            title={`Hole ${initialHole} virtual tour`}
+            src={embedSrc(initialHoleData.youtubeId)}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
+        <div class="border-t border-moss-900/10 px-5 py-4">
+          <h2 id="tour-hole-title" class="font-display text-2xl font-semibold text-moss-900">Hole {initialHole}</h2>
+          <p id="tour-hole-meta" class="mt-1 text-sm text-moss-900/60">
+            Par {initialHoleData.menPar} · Blue {initialHoleData.blue} yds · White {initialHoleData.white} yds
+          </p>
+          <p class="mt-3 text-xs text-moss-900/45">
+            Video not loading?
+            <a
+              id="tour-video-fallback"
+              href={`https://www.youtube.com/watch?v=${initialHoleData.youtubeId}`}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="font-medium text-moss-700 underline hover:text-clay-700"
+            >
+              Open Hole {initialHole} on YouTube
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 border border-moss-900/10 bg-paper p-4">
+        <h2 class="font-display text-xl font-semibold text-moss-900">Full course overview</h2>
+        <YouTubeEmbed
+          id={courseOverviewVideo}
+          title="Full course overview"
+          class="mt-4"
+        />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const buildEmbedSrc = (youtubeId, autoplay = false) => {
+    const params = new URLSearchParams({ rel: "0", modestbranding: "1" });
+    if (autoplay) params.set("autoplay", "1");
+    return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
+  };
+
+  const initTour = () => {
+    const video = document.getElementById("tour-video");
+    const title = document.getElementById("tour-hole-title");
+    const meta = document.getElementById("tour-hole-meta");
+    const fallback = document.getElementById("tour-video-fallback");
+    const slider = document.getElementById("hole-slider");
+    const wrap = document.getElementById("hole-slider-wrap");
+
+    if (!video || !title || !meta || !slider || !wrap || wrap.dataset.initialized === "true") return;
+
+    wrap.dataset.initialized = "true";
+
+    const prevButtons = [
+      document.getElementById("hole-slider-prev"),
+      document.getElementById("hole-slider-prev-mobile")
+    ].filter(Boolean);
+    const nextButtons = [
+      document.getElementById("hole-slider-next"),
+      document.getElementById("hole-slider-next-mobile")
+    ].filter(Boolean);
+
+    const updateNavState = () => {
+      const maxScroll = slider.scrollWidth - slider.clientWidth;
+      const atStart = slider.scrollLeft <= 1;
+      const atEnd = slider.scrollLeft >= maxScroll - 1;
+
+      prevButtons.forEach((btn) => {
+        btn.disabled = atStart;
+      });
+      nextButtons.forEach((btn) => {
+        btn.disabled = atEnd;
+      });
+    };
+
+    const scrollSlider = (direction) => {
+      slider.scrollBy({
+        left: direction * (slider.clientWidth / 2),
+        behavior: "smooth"
+      });
+    };
+
+    prevButtons.forEach((btn) => {
+      btn.addEventListener("click", () => scrollSlider(-1));
+    });
+    nextButtons.forEach((btn) => {
+      btn.addEventListener("click", () => scrollSlider(1));
+    });
+
+    slider.addEventListener("scroll", updateNavState, { passive: true });
+    window.addEventListener("resize", updateNavState);
+    updateNavState();
+
+    slider.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".hole-thumb");
+      if (!button) return;
+
+      const youtubeId = button.dataset.youtube;
+      if (!youtubeId) return;
+
+      const iframe = video as HTMLIFrameElement;
+      iframe.src = buildEmbedSrc(youtubeId, true);
+      iframe.title = `Hole ${button.dataset.hole} virtual tour`;
+      title.textContent = `Hole ${button.dataset.hole}`;
+      meta.textContent = `Par ${button.dataset.par} · Blue ${button.dataset.blue} yds · White ${button.dataset.white} yds`;
+
+      if (fallback) {
+        fallback.href = `https://www.youtube.com/watch?v=${youtubeId}`;
+        fallback.textContent = `Open Hole ${button.dataset.hole} on YouTube`;
+      }
+
+      slider.querySelectorAll(".hole-thumb").forEach((btn) => {
+        const selected = btn === button;
+        btn.setAttribute("aria-selected", String(selected));
+        btn.classList.toggle("border-clay-500", selected);
+        btn.classList.toggle("border-transparent", !selected);
+        btn.classList.toggle("opacity-100", selected);
+        btn.classList.toggle("opacity-80", !selected);
+      });
+    });
+  };
+
+  initTour();
+  document.addEventListener("astro:page-load", initTour);
+</script>

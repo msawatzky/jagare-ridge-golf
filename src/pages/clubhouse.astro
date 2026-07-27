@@ -1,0 +1,56 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Clubhouse & Dining | Jägare Ridge Golf Club"
+  description="Visit the Jagare Ridge clubhouse for casual dining with spectacular views of the Whitemud Creek Valley and golf course."
+>
+  <PageHeader
+    kicker="Clubhouse"
+    title="Eat well, see further"
+    description="Casual dining with floor-to-ceiling windows over the Whitemud Creek Valley. Everyone welcome."
+  />
+
+  <section class="pb-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+      <div class="grid gap-0 lg:grid-cols-2">
+        <img src="/images/clubhouse.jpg" alt="Clubhouse views" class="aspect-[4/3] w-full object-cover lg:aspect-auto lg:min-h-full" loading="lazy" />
+        <div class="flex flex-col justify-center border border-t-0 border-moss-900/10 bg-fog p-8 sm:p-10 lg:border-l-0 lg:border-t">
+          <h2 class="font-display text-2xl font-semibold text-moss-900">Hours</h2>
+          <p class="mt-4 text-sm text-moss-900/75">{site.clubhouseHours.weekday}</p>
+          <p class="text-sm text-moss-900/75">{site.clubhouseHours.weekend}</p>
+          <p class="mt-4 text-sm text-moss-900/75">{site.clubhouseHours.season}</p>
+          <p class="mt-6 text-base leading-relaxed text-moss-900/70">
+            You don&apos;t need to be golfing to visit — the clubhouse is open to the public with a relaxed menu
+            and some of the best views in southwest Edmonton.
+          </p>
+        </div>
+      </div>
+
+      <div class="border border-moss-900/10 bg-paper p-8 sm:p-10">
+        <h2 class="font-display text-2xl font-semibold text-moss-900">Private functions</h2>
+        <p class="mt-4 text-sm leading-relaxed text-moss-900/75">
+          For clubhouse bookings and functions, contact our Food and Beverage Managers. Weddings are not
+          currently being booked.
+        </p>
+        <ul class="mt-6 space-y-2 text-sm text-moss-900/75">
+          <li>· Seats up to 16 people</li>
+          <li>· Breakfast, lunch, or dinner available</li>
+          <li>· Tee times can be arranged for your group</li>
+        </ul>
+        <div class="mt-6 border-t border-moss-900/10 pt-6">
+          <p class="font-medium text-moss-900">{site.staff[1].name}</p>
+          <p class="text-sm text-moss-900/65">{site.staff[1].title}</p>
+          <p class="mt-2 text-sm">
+            <a href={`tel:${site.staff[1].phone.replace(/[^\d]/g, "")}`} class="hover:text-clay-700">{site.staff[1].phone}</a>
+            {" · "}
+            <a href={`mailto:${site.staff[1].email}`} class="hover:text-clay-700">{site.staff[1].email}</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

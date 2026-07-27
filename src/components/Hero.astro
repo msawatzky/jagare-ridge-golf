@@ -1,0 +1,174 @@
+---
+import { site } from "../data/site";
+import { heroSlides, heroSlideIntervalMs, heroSlideFadeMs } from "../data/heroSlides";
+---
+
+<section class="flex min-h-[100svh] flex-col" aria-label="Welcome to Jagare Ridge Golf Club">
+  <!-- Top half: slideshow with live-site captions -->
+  <div class="relative h-[50svh] min-h-[240px] shrink-0 overflow-hidden bg-moss-900">
+    <div id="hero-slideshow" class="absolute inset-0">
+      {
+        heroSlides.map((slide, index) => (
+          <img
+            src={slide.src}
+            alt={slide.alt}
+            data-slide-index={index}
+            class:list={[
+              "hero-slide absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-in-out",
+              index === 0 ? "opacity-100" : "opacity-0"
+            ]}
+            style={`transition-duration: ${heroSlideFadeMs}ms`}
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : undefined}
+            decoding="async"
+          />
+        ))
+      }
+    </div>
+
+    <div
+      class="absolute inset-x-0 bottom-0 z-10 border-t border-white/15 bg-moss-900/90"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <div class="relative min-h-[4.75rem] sm:min-h-[5.5rem]">
+      {
+        heroSlides.map((slide, index) => (
+          <div
+            data-hero-caption={index}
+            class:list={[
+              "hero-caption absolute inset-x-0 bottom-0 px-4 py-4 text-center transition-opacity ease-in-out sm:px-6 sm:py-5",
+              index === 0 ? "opacity-100" : "opacity-0"
+            ]}
+            style={`transition-duration: ${heroSlideFadeMs}ms`}
+          >
+            <h2 class="font-body text-lg font-bold uppercase tracking-[0.12em] text-paper sm:text-xl md:text-2xl">
+              {slide.title}
+            </h2>
+            {
+              slide.subtext && (
+                <p class="mt-1 font-body text-sm font-semibold uppercase tracking-[0.16em] text-paper/90 sm:text-base">
+                  {slide.subtext}
+                </p>
+              )
+            }
+          </div>
+        ))
+      }
+      </div>
+    </div>
+
+    <div
+      class="absolute inset-x-0 bottom-[5.5rem] flex justify-center gap-2 sm:bottom-[6rem]"
+      role="tablist"
+      aria-label="Hero image slideshow"
+    >
+      {
+        heroSlides.map((slide, index) => (
+          <button
+            type="button"
+            role="tab"
+            data-slide-to={index}
+            aria-selected={index === 0}
+            aria-label={`Show slide ${index + 1}: ${slide.title}`}
+            class:list={[
+              "hero-dot h-2 rounded-full transition-all duration-500 shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
+              index === 0 ? "w-8 bg-clay-500" : "w-2 bg-paper/70 hover:bg-paper"
+            ]}
+          ></button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Bottom half: welcome copy and CTAs (matches live site layout) -->
+  <div class="flex flex-1 flex-col items-center justify-center bg-[#c1b08b] px-4 py-10 text-center sm:px-6 sm:py-12">
+    <h1 class="max-w-2xl font-display text-3xl font-semibold text-moss-900 sm:text-4xl md:text-[2.75rem]">
+      Welcome To Jägare Ridge Golf Club
+    </h1>
+    <p class="mt-4 max-w-xl text-base leading-relaxed text-moss-900/85 sm:text-lg">
+      A spectacular location along the banks of Whitemud Creek Valley
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href={site.bookingUrl}
+        target="_blank"
+        rel="noreferrer noopener"
+        class="inline-flex items-center justify-center rounded-full bg-moss-900 px-7 py-3.5 text-sm font-bold uppercase tracking-wide text-paper transition hover:bg-moss-700"
+      >
+        Book Tee Time
+      </a>
+      <a
+        href="/course/tour"
+        class="inline-flex items-center justify-center rounded-full border-2 border-moss-900 bg-paper/40 px-7 py-3.5 text-sm font-bold uppercase tracking-wide text-moss-900 transition hover:bg-paper"
+      >
+        Take a Virtual Tour
+      </a>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ heroSlideIntervalMs, heroSlideFadeMs }}>
+  const slides = document.querySelectorAll(".hero-slide");
+  const captions = document.querySelectorAll(".hero-caption");
+  const dots = document.querySelectorAll(".hero-dot");
+  let activeIndex = 0;
+  let timer;
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const setSlide = (index) => {
+    activeIndex = index;
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("opacity-100", i === index);
+      slide.classList.toggle("opacity-0", i !== index);
+    });
+
+    captions.forEach((caption, i) => {
+      caption.classList.toggle("opacity-100", i === index);
+      caption.classList.toggle("opacity-0", i !== index);
+    });
+
+    dots.forEach((dot, i) => {
+      dot.setAttribute("aria-selected", String(i === index));
+      dot.classList.toggle("w-8", i === index);
+      dot.classList.toggle("bg-clay-500", i === index);
+      dot.classList.toggle("w-2", i !== index);
+      dot.classList.toggle("bg-paper/70", i !== index);
+    });
+  };
+
+  const nextSlide = () => {
+    setSlide((activeIndex + 1) % slides.length);
+  };
+
+  const startAutoplay = () => {
+    if (prefersReducedMotion || slides.length <= 1) return;
+    timer = window.setInterval(nextSlide, heroSlideIntervalMs);
+  };
+
+  const resetAutoplay = () => {
+    if (timer) window.clearInterval(timer);
+    startAutoplay();
+  };
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const index = Number(dot.dataset.slideTo);
+      if (!Number.isNaN(index)) {
+        setSlide(index);
+        resetAutoplay();
+      }
+    });
+  });
+
+  startAutoplay();
+</script>
+
+<style>
+  .hero-caption {
+    pointer-events: none;
+  }
+</style>

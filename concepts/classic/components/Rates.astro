@@ -1,0 +1,61 @@
+---
+import { singleRoundRates, clubRentals, ratesNotes } from "../data/rates";
+---
+
+<section id="rates" class="overflow-x-clip bg-white py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">Green Fees</p>
+    <h2 class="mt-2 font-display text-3xl font-bold text-ridge-900 sm:text-4xl">Rates (2026)</h2>
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-slate-700 sm:text-base">
+      Single-round pricing for the 2026 season. All rates plus GST unless noted otherwise.
+    </p>
+
+    <div class="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-soft">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-ridge-900 text-xs uppercase tracking-wide text-white">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-semibold">Rate Type</th>
+            <th scope="col" class="px-4 py-3 font-semibold">18 Holes</th>
+            <th scope="col" class="px-4 py-3 font-semibold">9 Holes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            singleRoundRates.map((rate) => (
+              <tr class="border-t border-slate-200">
+                <th scope="row" class="max-w-xs px-4 py-3 font-semibold text-ridge-900">
+                  {rate.tier}
+                </th>
+                <td class="whitespace-nowrap px-4 py-3 text-slate-700">{rate.holes18}</td>
+                <td class="whitespace-nowrap px-4 py-3 text-slate-700">{rate.holes9}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <div class="rounded-xl border border-slate-200 bg-stone p-5 shadow-soft sm:p-6">
+        <h3 class="font-display text-xl font-semibold text-ridge-900">Club Rentals</h3>
+        <ul class="mt-4 space-y-2 text-sm text-slate-700">
+          {
+            clubRentals.map((rental) => (
+              <li class="flex items-center justify-between gap-4 border-b border-slate-200 pb-2 last:border-0">
+                <span>{rental.item}</span>
+                <span class="font-bold text-gold-700">{rental.price} + GST</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-stone p-5 shadow-soft sm:p-6">
+        <h3 class="font-display text-xl font-semibold text-ridge-900">Important Notes</h3>
+        <ul class="mt-4 list-disc space-y-2 pl-5 text-sm text-slate-700">
+          {ratesNotes.map((note) => <li>{note}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
