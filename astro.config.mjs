@@ -1,8 +1,11 @@
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
 
+import cloudflare from "@astrojs/cloudflare";
+
 export default defineConfig({
   site: "https://www.jagaregolf.com",
   integrations: [tailwind()],
-  compressHTML: true
+  compressHTML: true,
+  adapter: cloudflare()
 });
