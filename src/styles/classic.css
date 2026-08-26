@@ -1,0 +1,16 @@
+/* Classic concept overrides — keep Valley tokens as the default site theme. */
+
+html[data-concept="classic"] body.concept-classic {
+  background-color: theme("colors.stone");
+  background-image: none;
+  color: theme("colors.ink");
+  font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+html[data-concept="classic"] .font-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+html[data-concept="classic"] .font-body {
+  font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+}

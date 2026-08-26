@@ -1,0 +1,21 @@
+---
+import ClassicLayout from "../../../layouts/ClassicLayout.astro";
+import ClassicMirror from "../../../components/concepts/classic/ClassicMirror.astro";
+import { classicInnerPaths, toValleyPath } from "../../../data/concepts";
+import { site } from "../../../data/site";
+
+export function getStaticPaths() {
+  return classicInnerPaths.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as string;
+const valleyPath = toValleyPath(`/concepts/classic/${slug}`);
+const titlePath = valleyPath === "/" ? site.name : slug.split("/").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" · ");
+---
+
+<ClassicLayout
+  title={`${titlePath} | Jägare Ridge Golf Club`}
+  description="Championship golf in the Whitemud Creek Valley. Explore Jagare Ridge Golf Club."
+>
+  <ClassicMirror valleyPath={valleyPath} />
+</ClassicLayout>

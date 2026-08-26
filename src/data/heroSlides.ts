@@ -33,7 +33,7 @@ export const heroSlides: HeroSlide[] = [
     subtext: "PLAYABLE FOR ALL LEVELS"
   },
   {
-    src: "/images/clubhouse.jpg",
+    src: "/images/hero-slide-clubhouse.jpg",
     alt: "Full service clubhouse at Jagare Ridge",
     title: "FULL SERVICE CLUBHOUSE",
     subtext: "WITH STUNNING VIEWS OF THE COURSE"

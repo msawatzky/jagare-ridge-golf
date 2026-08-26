@@ -1,0 +1,140 @@
+---
+import { concepts, getActiveConcept, toConceptPath, CONCEPT_STORAGE_KEY } from "../data/concepts";
+
+const activeId = getActiveConcept(Astro.url.pathname);
+const active = concepts.find((c) => c.id === activeId) ?? concepts[0];
+const pathname = Astro.url.pathname;
+---
+
+<div
+  id="concept-switcher"
+  class="concept-switcher fixed bottom-4 right-4 z-[60] font-sans"
+  data-open="false"
+  data-active={activeId}
+  data-pathname={pathname}
+  data-storage-key={CONCEPT_STORAGE_KEY}
+>
+  <div
+    id="concept-switcher-panel"
+    class="mb-2 hidden w-64 overflow-hidden rounded-2xl border border-black/10 bg-white/95 shadow-xl backdrop-blur-md"
+    role="dialog"
+    aria-label="Design concepts"
+  >
+    <div class="border-b border-black/5 px-4 py-3">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-black/45">Design concepts</p>
+      <p class="mt-1 text-sm text-black/70">Compare directions for the new site.</p>
+    </div>
+    <ul class="p-2">
+      {
+        concepts.map((concept) => {
+          const isActive = concept.id === activeId;
+          const href = toConceptPath(pathname, concept.id);
+          return (
+            <li>
+              <a
+                href={href}
+                data-concept={concept.id}
+                aria-current={isActive ? "page" : undefined}
+                class:list={[
+                  "concept-switcher-link flex items-start gap-3 rounded-xl px-3 py-2.5 transition",
+                  isActive ? "bg-black/[0.06]" : "hover:bg-black/[0.04]"
+                ]}
+              >
+                <span
+                  class:list={[
+                    "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                    isActive ? "bg-black text-white" : "bg-black/10 text-black/70"
+                  ]}
+                >
+                  {concept.shortLabel}
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-black">{concept.label}</span>
+                  <span class="mt-0.5 block text-xs leading-snug text-black/55">{concept.description}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+
+  <button
+    id="concept-switcher-toggle"
+    type="button"
+    class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/95 px-3.5 py-2.5 text-sm font-semibold text-black shadow-xl backdrop-blur-md transition hover:bg-white"
+    aria-expanded="false"
+    aria-controls="concept-switcher-panel"
+  >
+    <span
+      class="flex h-6 w-6 items-center justify-center rounded-full bg-black text-[11px] font-bold text-white"
+      aria-hidden="true"
+    >
+      {active.shortLabel}
+    </span>
+    <span>{active.label}</span>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      class="h-4 w-4 text-black/45"
+      aria-hidden="true"
+    >
+      <path
+        fill-rule="evenodd"
+        d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+        clip-rule="evenodd"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  const root = document.getElementById("concept-switcher");
+  const toggle = document.getElementById("concept-switcher-toggle");
+  const panel = document.getElementById("concept-switcher-panel");
+  const storageKey = root?.dataset.storageKey ?? "jr-concept";
+  const activeId = root?.dataset.active;
+
+  if (activeId) {
+    try {
+      localStorage.setItem(storageKey, activeId);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const setOpen = (open: boolean) => {
+    root?.setAttribute("data-open", String(open));
+    toggle?.setAttribute("aria-expanded", String(open));
+    panel?.classList.toggle("hidden", !open);
+  };
+
+  toggle?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = root?.getAttribute("data-open") === "true";
+    setOpen(!open);
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>(".concept-switcher-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      const concept = link.dataset.concept;
+      if (!concept) return;
+      try {
+        localStorage.setItem(storageKey, concept);
+      } catch {
+        /* ignore */
+      }
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!root?.contains(event.target as Node)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setOpen(false);
+  });
+</script>

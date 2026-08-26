@@ -1,0 +1,95 @@
+---
+import { site, formatAddress, formatPhoneLink } from "../../../data/site";
+import { conceptHref } from "../../../data/concepts";
+
+const quickLinks = [
+  { href: conceptHref("/rates", "classic"), label: "Rates" },
+  { href: conceptHref("/course", "classic"), label: "Course" },
+  { href: conceptHref("/clubhouse", "classic"), label: "Clubhouse" },
+  { href: conceptHref("/contact", "classic"), label: "Contact" }
+];
+---
+
+<footer class="border-t border-ridge-700/20 bg-ridge-900 text-white">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-3">
+    <div>
+      <img src="/logo.jpg" alt={site.name} class="h-12 w-auto rounded-sm bg-white/95 p-1" loading="lazy" />
+      <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
+        Championship golf in the Whitemud Creek Valley — dramatic elevation, natural beauty, and a welcoming
+        clubhouse experience in southwest Edmonton.
+      </p>
+      <div class="mt-5 flex gap-3">
+        <a
+          href={site.social.facebook}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-200 hover:border-gold-500 hover:text-gold-500"
+        >
+          Facebook
+        </a>
+        <a
+          href={site.social.instagram}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-200 hover:border-gold-500 hover:text-gold-500"
+        >
+          Instagram
+        </a>
+        <a
+          href={site.social.twitter}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-200 hover:border-gold-500 hover:text-gold-500"
+        >
+          Twitter
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-display text-lg font-semibold text-gold-500">Visit Us</h2>
+      <p class="mt-4 text-sm text-slate-300">{formatAddress()}</p>
+      <p class="mt-3 text-sm">
+        <a href={`tel:${formatPhoneLink(site.phone)}`} class="font-semibold text-white hover:text-gold-500">
+          {site.phone}
+        </a>
+      </p>
+      <ul class="mt-5 space-y-2">
+        {
+          quickLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-sm text-slate-300 hover:text-gold-500">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="font-display text-lg font-semibold text-gold-500">Book Your Round</h2>
+      <p class="mt-4 text-sm leading-relaxed text-slate-300">{site.bookingNote}</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a
+          href={site.bookingUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="rounded-md bg-gold-500 px-5 py-3 text-sm font-bold uppercase tracking-wide text-ridge-900 hover:bg-gold-700 hover:text-white"
+        >
+          Book Tee Time
+        </a>
+        <a
+          href={`tel:${formatPhoneLink(site.phoneBooking)}`}
+          class="rounded-md border border-white/30 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-white hover:bg-white/10"
+        >
+          Call Pro Shop
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10 py-5 text-center text-xs text-slate-400">
+    © {new Date().getFullYear()} {site.name}. All rights reserved.
+  </div>
+</footer>

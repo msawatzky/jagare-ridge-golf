@@ -3,15 +3,17 @@ import { site } from "../data/site";
 import { heroSlides, heroSlideIntervalMs, heroSlideFadeMs } from "../data/heroSlides";
 ---
 
-<section class="flex min-h-[100svh] flex-col" aria-label="Welcome to Jagare Ridge Golf Club">
-  <!-- Slideshow — slightly taller than welcome panel -->
-  <div class="relative h-[58svh] min-h-[280px] shrink-0 overflow-hidden bg-moss-900 sm:h-[60svh] sm:min-h-[320px]">
+<section aria-label="Welcome to Jagare Ridge Golf Club">
+  <!-- Slideshow — same wide banner proportion as jagaregolf.com (~28.7% height) -->
+  <div class="relative w-full overflow-hidden bg-moss-900" style="aspect-ratio: 1265 / 363;">
     <div id="hero-slideshow" class="absolute inset-0">
       {
         heroSlides.map((slide, index) => (
           <img
             src={slide.src}
             alt={slide.alt}
+            width="1585"
+            height="455"
             data-slide-index={index}
             class:list={[
               "hero-slide absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-in-out",
@@ -26,9 +28,43 @@ import { heroSlides, heroSlideIntervalMs, heroSlideFadeMs } from "../data/heroSl
       }
     </div>
 
-    <div class="absolute inset-x-0 bottom-0 z-10 flex flex-col">
+    <div class="pointer-events-none absolute inset-0 z-10">
+      <!-- Caption — bottom-left framed overlay, matching jagaregolf.com -->
       <div
-        class="flex justify-center gap-2 px-4 pb-2"
+        class="absolute bottom-3 left-3 right-16 sm:bottom-4 sm:left-4 sm:right-24 md:bottom-5 md:left-5"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="grid">
+          {
+            heroSlides.map((slide, index) => (
+              <div
+                data-hero-caption={index}
+                class:list={[
+                  "hero-caption col-start-1 row-start-1 transition-opacity ease-in-out",
+                  index === 0 ? "opacity-100" : "opacity-0"
+                ]}
+                style={`transition-duration: ${heroSlideFadeMs}ms`}
+              >
+                <h2 class="hero-caption-line font-body text-sm font-bold uppercase leading-snug tracking-[0.08em] text-white sm:text-base sm:tracking-[0.1em] md:text-lg">
+                  {slide.title}
+                </h2>
+                {
+                  slide.subtext && (
+                    <p class="hero-caption-line mt-px font-body text-xs font-semibold uppercase leading-snug tracking-[0.1em] text-white/95 sm:text-sm sm:tracking-[0.12em]">
+                      {slide.subtext}
+                    </p>
+                  )
+                }
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Dots — bottom-right so they clear the caption -->
+      <div
+        class="pointer-events-auto absolute bottom-3 right-3 flex gap-2 sm:bottom-4 sm:right-4 md:bottom-5 md:right-5"
         role="tablist"
         aria-label="Hero image slideshow"
       >
@@ -48,43 +84,11 @@ import { heroSlides, heroSlideIntervalMs, heroSlideFadeMs } from "../data/heroSl
           ))
         }
       </div>
-
-      <div
-        class="border-t border-white/15 bg-moss-900/90 px-4 py-3 sm:px-6 sm:py-4"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <div class="grid">
-          {
-            heroSlides.map((slide, index) => (
-              <div
-                data-hero-caption={index}
-                class:list={[
-                  "hero-caption col-start-1 row-start-1 px-1 text-center transition-opacity ease-in-out",
-                  index === 0 ? "opacity-100" : "opacity-0"
-                ]}
-                style={`transition-duration: ${heroSlideFadeMs}ms`}
-              >
-                <h2 class="font-body text-sm font-bold uppercase leading-snug tracking-[0.1em] text-paper sm:text-lg sm:tracking-[0.12em] md:text-xl">
-                  {slide.title}
-                </h2>
-                {
-                  slide.subtext && (
-                    <p class="mt-1 font-body text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-paper/90 sm:text-sm sm:tracking-[0.16em]">
-                      {slide.subtext}
-                    </p>
-                  )
-                }
-              </div>
-            ))
-          }
-        </div>
-      </div>
     </div>
   </div>
 
   <!-- Welcome copy and CTAs -->
-  <div class="hero-welcome relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#c1b08b] px-4 py-8 text-center sm:px-6 sm:py-10">
+  <div class="hero-welcome relative overflow-hidden bg-[#c1b08b] px-4 py-10 text-center sm:px-6 sm:py-14">
     <svg
       class="hero-welcome-valley absolute inset-x-0 bottom-0 w-full"
       viewBox="0 0 233 33"
@@ -97,11 +101,11 @@ import { heroSlides, heroSlideIntervalMs, heroSlideFadeMs } from "../data/heroSl
       />
     </svg>
 
-    <div class="relative z-10">
-      <h1 class="max-w-2xl font-display text-3xl font-semibold text-moss-900 sm:text-4xl md:text-[2.75rem]">
+    <div class="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
+      <h1 class="font-display text-3xl font-semibold text-moss-900 sm:text-4xl md:text-[2.75rem]">
         Welcome To Jägare Ridge Golf Club
       </h1>
-      <p class="mt-4 max-w-xl text-base leading-relaxed text-moss-900/85 sm:text-lg">
+      <p class="mt-4 text-base leading-relaxed text-moss-900/85 sm:text-lg">
         A spectacular location along the banks of Whitemud Creek Valley
       </p>
 
@@ -188,9 +192,16 @@ import { heroSlides, heroSlideIntervalMs, heroSlideFadeMs } from "../data/heroSl
     pointer-events: none;
   }
 
-  /* Invisible captions still size the grid so the bar fits the longest slide */
+  /* Invisible captions still size the grid so the frame fits the longest slide */
   .hero-caption.opacity-0 {
     visibility: hidden;
+  }
+
+  .hero-caption-line {
+    display: inline-block;
+    margin: 0;
+    padding: 0.5rem 0.85rem;
+    background: rgba(0, 0, 0, 0.5);
   }
 
   .hero-welcome-valley {

@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import ConceptSwitcher from "../components/ConceptSwitcher.astro";
 import { site } from "../data/site";
 
 interface Props {
@@ -20,7 +21,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-concept="valley">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -40,7 +41,7 @@ const {
     <meta property="og:image" content={ogImage} />
     <meta property="og:site_name" content={site.name} />
   </head>
-  <body>
+  <body class="md:pl-[15rem]">
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full bg-moss-900 px-4 py-2 text-sm font-medium text-paper"
@@ -48,9 +49,13 @@ const {
       Skip to content
     </a>
     <Navbar />
-    <main id="main-content">
+    <main
+      id="main-content"
+      class="pt-[calc(4.75rem+env(safe-area-inset-top,0px))] md:pt-0"
+    >
       <slot />
     </main>
     <Footer />
+    <ConceptSwitcher />
   </body>
 </html>

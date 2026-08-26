@@ -1,0 +1,101 @@
+---
+import "../styles/global.css";
+import "../styles/classic.css";
+import Navbar from "../components/concepts/classic/Navbar.astro";
+import Footer from "../components/concepts/classic/Footer.astro";
+import ConceptSwitcher from "../components/ConceptSwitcher.astro";
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const defaultOgImage = new URL("/images/hero.jpg", Astro.site).href;
+
+const {
+  title = `${site.name} | Edmonton Golf Course`,
+  description = "Championship golf in the Whitemud Creek Valley. Book tee times, view rates, explore the course, and plan your visit to Jagare Ridge Golf Club.",
+  ogImage = defaultOgImage
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-concept="classic">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f2419" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href="/images/logo-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={site.name} />
+  </head>
+  <body class="concept-classic">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded bg-white px-4 py-2 text-sm font-semibold text-gold-700"
+    >
+      Skip to content
+    </a>
+    <Navbar />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <ConceptSwitcher />
+    <script>
+      const CLASSIC_BASE = "/concepts/classic";
+
+      const toClassicHref = (href: string) => {
+        if (
+          !href.startsWith("/") ||
+          href.startsWith("//") ||
+          href.startsWith(CLASSIC_BASE) ||
+          href.startsWith("/images") ||
+          href.startsWith("/logo") ||
+          href.startsWith("/favicon") ||
+          href.startsWith("/_astro")
+        ) {
+          return href;
+        }
+        if (href === "/") return CLASSIC_BASE;
+        return `${CLASSIC_BASE}${href}`;
+      };
+
+      // Keep in-concept navigation even if a link was authored as a Valley path.
+      // Do not intercept the concept switcher — it must be able to leave Classic.
+      document.addEventListener(
+        "click",
+        (event) => {
+          const target = event.target as HTMLElement | null;
+          const anchor = target?.closest?.("a");
+          if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+          if (anchor.closest("#concept-switcher") || anchor.dataset.concept) return;
+
+          const href = anchor.getAttribute("href");
+          if (!href) return;
+
+          const next = toClassicHref(href);
+          if (next === href) return;
+
+          event.preventDefault();
+          window.location.assign(next);
+        },
+        true
+      );
+    </script>
+  </body>
+</html>

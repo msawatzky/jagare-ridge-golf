@@ -1,0 +1,82 @@
+---
+/**
+ * Classic-chrome mirror of a Valley page: loads #main-content and rewrites
+ * internal links so navigation stays inside /concepts/classic.
+ */
+interface Props {
+  valleyPath: string;
+}
+
+const { valleyPath } = Astro.props;
+const fetchPath = valleyPath.endsWith("/") ? valleyPath : `${valleyPath}/`;
+---
+
+<div
+  id="classic-mirror"
+  class="classic-mirror min-h-[50vh] pt-24"
+  data-valley-path={fetchPath}
+>
+  <div class="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
+    <p class="text-sm text-slate-500">Loading page…</p>
+  </div>
+</div>
+
+<script>
+  const CLASSIC_BASE = "/concepts/classic";
+
+  const toClassicHref = (href: string) => {
+    if (
+      !href.startsWith("/") ||
+      href.startsWith("//") ||
+      href.startsWith(CLASSIC_BASE) ||
+      href.startsWith("/images") ||
+      href.startsWith("/logo") ||
+      href.startsWith("/favicon") ||
+      href.startsWith("/_astro")
+    ) {
+      return href;
+    }
+    if (href === "/") return CLASSIC_BASE;
+    return `${CLASSIC_BASE}${href}`;
+  };
+
+  const root = document.getElementById("classic-mirror");
+  if (root && root.dataset.initialized !== "true") {
+    root.dataset.initialized = "true";
+    const valleyPath = root.dataset.valleyPath;
+    if (!valleyPath) throw new Error("Missing valley path for classic mirror");
+
+    const rewriteLinks = (scope: ParentNode) => {
+      scope.querySelectorAll("a[href]").forEach((anchor) => {
+        const href = anchor.getAttribute("href");
+        if (!href) return;
+        anchor.setAttribute("href", toClassicHref(href));
+      });
+    };
+
+    fetch(valleyPath)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Failed to load ${valleyPath}`);
+        return response.text();
+      })
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const main = doc.querySelector("#main-content");
+        if (!main) throw new Error("Valley page missing #main-content");
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "classic-mirror-content";
+        wrapper.innerHTML = main.innerHTML;
+        rewriteLinks(wrapper);
+        root.replaceChildren(wrapper);
+      })
+      .catch(() => {
+        root.innerHTML = `
+          <div class="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
+            <p class="text-ridge-900">This page could not be loaded in Classic view.</p>
+            <a class="mt-4 inline-block text-gold-700 underline" href="${valleyPath}">Open Valley version</a>
+          </div>
+        `;
+      });
+  }
+</script>
