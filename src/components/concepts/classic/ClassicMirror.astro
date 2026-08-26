@@ -2,6 +2,7 @@
 /**
  * Classic-chrome mirror of a Valley page: loads #main-content and rewrites
  * internal links so navigation stays inside /concepts/classic.
+ * Re-inits interactive widgets (e.g. course tour hole picker) after inject.
  */
 interface Props {
   valleyPath: string;
@@ -22,6 +23,8 @@ const fetchPath = valleyPath.endsWith("/") ? valleyPath : `${valleyPath}/`;
 </div>
 
 <script>
+  import { initCourseTour } from "../../../scripts/initCourseTour";
+
   const CLASSIC_BASE = "/concepts/classic";
 
   const toClassicHref = (href: string) => {
@@ -38,6 +41,10 @@ const fetchPath = valleyPath.endsWith("/") ? valleyPath : `${valleyPath}/`;
     }
     if (href === "/") return CLASSIC_BASE;
     return `${CLASSIC_BASE}${href}`;
+  };
+
+  const reinitWidgets = () => {
+    initCourseTour();
   };
 
   const root = document.getElementById("classic-mirror");
@@ -69,6 +76,7 @@ const fetchPath = valleyPath.endsWith("/") ? valleyPath : `${valleyPath}/`;
         wrapper.innerHTML = main.innerHTML;
         rewriteLinks(wrapper);
         root.replaceChildren(wrapper);
+        reinitWidgets();
       })
       .catch(() => {
         root.innerHTML = `
